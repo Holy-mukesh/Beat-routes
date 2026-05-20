@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "cap:sync": "npx cap sync",
+    "cap:open-android": "npx cap open android"
   },
   "keywords": [
     "traffic",
@@ -16,6 +18,9 @@
   "author": "Antigravity & Beat Routes Team",
   "license": "ISC",
   "dependencies": {
+    "@capacitor/android": "^8.3.4",
+    "@capacitor/cli": "^8.3.4",
+    "@capacitor/core": "^8.3.4",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2"

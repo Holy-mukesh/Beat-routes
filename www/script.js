@@ -9,6 +9,11 @@
 
 'use strict';
 
+// ── API CONFIGURATION BASE PATH ──
+// Use 'http://localhost:3000' for browser execution.
+// Change to your computer's private IP (e.g. 'http://192.168.1.50:3000') when deploying to a mobile device.
+const API_BASE_URL = 'http://localhost:3000';
+
 /* ──────────────────────────────────────────────────────────
    1. UTILITY HELPERS
 ────────────────────────────────────────────────────────── */
@@ -602,7 +607,7 @@ async function fetchBackendTraffic(origin, destination, originName, destName) {
     const panel = $('#traffic-analytics');
     
     try {
-        const response = await fetch('http://localhost:3000/api/traffic-details', {
+        const response = await fetch(`${API_BASE_URL}/api/traffic-details`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

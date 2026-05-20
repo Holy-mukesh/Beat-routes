@@ -1,0 +1,6 @@
+{
+  "appId": "com.beatroutes.app",
+  "appName": "Beat Routes",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
