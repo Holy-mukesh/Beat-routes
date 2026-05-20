@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beat Routes — Smart Traffic Management & Route Optimization</title>
+    <meta name="description" content="Beat Routes is a smart traffic management and route optimization platform. Find the best travel route between locations with real-time distance and time estimates." />
+    <meta name="keywords" content="smart traffic, route optimization, navigation, beat routes, traffic management" />
+
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Our CSS -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <!-- ══ TOAST CONTAINER ══ -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- ══ LOADING OVERLAY ══ -->
+    <div id="loading-overlay" class="hidden">
+        <div class="loader-box">
+            <div style="position:relative;width:80px;height:80px;">
+                <div class="loader-ring"></div>
+                <div class="loader-ring loader-ring--2"></div>
+                <div class="loader-ring loader-ring--3"></div>
+            </div>
+            <p class="loader-text">CALCULATING ROUTE</p>
+            <div class="loader-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         NAVIGATION
+    ══════════════════════════════════════════ -->
+    <nav id="navbar" role="navigation" aria-label="Main navigation">
+        <div class="nav-inner">
+
+            <!-- Logo -->
+            <a href="#planner" class="nav-logo" aria-label="Beat Routes Home">
+                <span class="logo-icon">⬡</span>
+                <span class="logo-text">BEAT<span class="logo-accent">ROUTES</span></span>
+            </a>
+
+            <!-- Desktop Links -->
+            <ul class="nav-links" id="nav-links" role="list">
+                <li><a href="#planner"  class="nav-link active" data-section="planner">ROUTE PLANNER</a></li>
+            </ul>
+
+            <!-- Live Clock -->
+            <div class="nav-clock" aria-label="Current date and time">
+                <span id="clock-time">00:00:00</span>
+                <span id="clock-date">MON, 01 JAN 2025</span>
+            </div>
+
+            <!-- Mobile Hamburger -->
+            <button class="hamburger" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+                <span></span><span></span><span></span>
+            </button>
+
+        </div>
+    </nav>
+
+
+    <!-- ══════════════════════════════════════════
+         ROUTE PLANNER SECTION
+    ══════════════════════════════════════════ -->
+    <section class="planner-section" id="planner" aria-label="Route planner">
+
+        <div class="section-header">
+            <span class="section-tag">▸ ROUTE PLANNER</span>
+            <h2 class="section-title">Navigate Your Journey</h2>
+            <p class="section-sub">Enter your start and destination to instantly calculate the optimal route with distance &amp; time estimates.</p>
+        </div>
+
+        <div class="planner-layout">
+
+            <!-- ── Control Panel ── -->
+            <div class="control-panel" role="form" aria-label="Route input controls">
+
+                <div class="panel-header">
+                    <span class="panel-icon">◉</span>
+                    ROUTE CONFIGURATION
+                </div>
+
+                <!-- FROM Input -->
+                <div class="input-group" id="from-group">
+                    <label class="input-label" for="from-input">
+                        <span class="input-dot from-dot"></span> ORIGIN POINT
+                    </label>
+                    <div class="input-wrap">
+                        <input
+                            type="text"
+                            id="from-input"
+                            class="route-input"
+                            placeholder="e.g. Chennai"
+                            autocomplete="off"
+                            aria-label="Starting location"
+                            aria-autocomplete="list"
+                            aria-controls="from-suggestions"
+                        />
+                        <span class="input-icon" aria-hidden="true">◎</span>
+                    </div>
+                    <ul class="suggestions-list hidden" id="from-suggestions" role="listbox" aria-label="Origin suggestions"></ul>
+                </div>
+
+                <!-- Swap -->
+                <div class="swap-row">
+                    <div class="route-line" aria-hidden="true"></div>
+                    <button class="swap-btn" id="swap-btn" title="Swap locations" aria-label="Swap origin and destination">⇅</button>
+                    <div class="route-line" aria-hidden="true"></div>
+                </div>
+
+                <!-- TO Input -->
+                <div class="input-group" id="to-group">
+                    <label class="input-label" for="to-input">
+                        <span class="input-dot to-dot"></span> DESTINATION
+                    </label>
+                    <div class="input-wrap">
+                        <input
+                            type="text"
+                            id="to-input"
+                            class="route-input"
+                            placeholder="e.g. Bangalore"
+                            autocomplete="off"
+                            aria-label="Destination location"
+                            aria-autocomplete="list"
+                            aria-controls="to-suggestions"
+                        />
+                        <span class="input-icon" aria-hidden="true">⊙</span>
+                    </div>
+                    <ul class="suggestions-list hidden" id="to-suggestions" role="listbox" aria-label="Destination suggestions"></ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-row">
+                    <button class="btn btn-primary btn-full" id="find-route-btn" aria-label="Find the optimal route">
+                        <span class="btn-icon">🛰</span> FIND ROUTE
+                    </button>
+                    <button class="btn btn-outline" id="clear-route-btn" aria-label="Clear all route data" title="Clear route">✕ CLEAR</button>
+                </div>
+
+                <!-- Route Result Card (hidden until route found) -->
+                <div class="route-result hidden" id="route-result" aria-live="polite" aria-label="Route results">
+                    <div class="result-header">
+                        <span class="result-icon">▶</span>
+                        <span class="result-title">ROUTE ANALYSIS</span>
+                        <span class="result-status">OPTIMAL</span>
+                    </div>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span class="result-label">DISTANCE</span>
+                            <span class="result-value" id="result-distance">—</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">EST. TIME</span>
+                            <span class="result-value" id="result-time">—</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">TRAFFIC LEVEL</span>
+                            <span class="result-value result-traffic" id="result-traffic">—</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">ROUTE TYPE</span>
+                            <span class="result-value" id="result-type">—</span>
+                        </div>
+                    </div>
+                    <div class="route-path">
+                        <span class="path-from" id="path-from">—</span>
+                        <span class="path-arrow">→→→</span>
+                        <span class="path-to" id="path-to">—</span>
+                    </div>
+                </div>
+
+                <!-- Traffic Legend -->
+                <div class="traffic-legend">
+                    <span class="legend-title">TRAFFIC:</span>
+                    <div class="legend-items">
+                        <span class="legend-item"><span class="legend-dot low"></span>Low</span>
+                        <span class="legend-item"><span class="legend-dot med"></span>Medium</span>
+                        <span class="legend-item"><span class="legend-dot high"></span>High</span>
+                    </div>
+                </div>
+
+            </div>
+            <!-- /control-panel -->
+
+            <!-- ── Map Column Wrapper ── -->
+            <div class="map-column-wrapper">
+
+                <!-- ── Map Wrapper ── -->
+                <div class="map-wrapper" aria-label="Interactive route map">
+
+                    <!-- Placeholder shown before map loads -->
+                    <div class="map-placeholder" id="map-placeholder">
+                        <div class="map-ph-icon">🗺</div>
+                        <p class="map-ph-title">AWAITING COORDINATES</p>
+                        <p class="map-ph-sub">Enter <strong>From</strong> and <strong>To</strong> locations, then click <strong>Find Route</strong> to visualise your journey.</p>
+                    </div>
+
+                    <!-- Leaflet map canvas -->
+                    <div id="map" aria-label="Route map"></div>
+
+                    <!-- Map overlay badge -->
+                    <div class="map-overlay-info" id="map-overlay" aria-hidden="true">
+                        <span class="overlay-badge">
+                            <span class="badge-dot"></span> LIVE MAP
+                        </span>
+                    </div>
+
+                </div>
+                <!-- /map-wrapper -->
+
+                <!-- ── Traffic Analytics Panel ── -->
+                <div class="traffic-analytics-panel hidden" id="traffic-analytics" aria-label="Traffic Analytics Dashboard">
+                    
+                    <!-- Panel Header -->
+                    <div class="analytics-header">
+                        <div class="analytics-title-group">
+                            <span class="analytics-tag">▸ NEURAL ENGINE</span>
+                            <h3 class="analytics-title">LIVE TRAFFIC INTELLIGENCE</h3>
+                        </div>
+                        <div class="server-status-badge" id="server-status">
+                            <span class="status-dot"></span> <span class="status-text">SERVER ONLINE</span>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Main Grid -->
+                    <div class="analytics-main-grid">
+
+                        <!-- Left Widget: Congestion & General Stats -->
+                        <div class="widget-card widget-stats">
+                            
+                            <!-- Congestion Index Radial Meter -->
+                            <div class="dial-container">
+                                <div class="radial-gauge">
+                                    <svg viewBox="0 0 100 100">
+                                        <!-- Background Circle -->
+                                        <circle class="gauge-bg" cx="50" cy="50" r="42"></circle>
+                                        <!-- Progress Glowing Path -->
+                                        <circle class="gauge-fill" id="gauge-fill-path" cx="50" cy="50" r="42" style="stroke-dasharray: 263.89; stroke-dashoffset: 263.89;"></circle>
+                                    </svg>
+                                    <div class="gauge-content">
+                                        <span class="gauge-value" id="gauge-value">--%</span>
+                                        <span class="gauge-label">CONGESTION</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Speed & Delay Sub-Stats -->
+                            <div class="stats-mini-grid">
+                                <div class="mini-stat">
+                                    <span class="mini-label">ESTIMATED DELAY</span>
+                                    <span class="mini-value text-red" id="delay-value">-- min</span>
+                                </div>
+                                <div class="mini-stat">
+                                    <span class="mini-label">DENSITY LEVEL</span>
+                                    <span class="mini-value" id="density-value">--</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Weather / Environment Telemetry Widget -->
+                        <div class="widget-card widget-weather" id="weather-card">
+                            <h4 class="widget-title">ENVIRONMENT CONDITIONS</h4>
+                            
+                            <div class="weather-content">
+                                <div class="weather-main">
+                                    <span class="weather-icon" id="weather-icon">☀️</span>
+                                    <div class="weather-text-group">
+                                        <span class="weather-temp" id="weather-temp">--°C</span>
+                                        <span class="weather-condition" id="weather-cond">CLEAR SKIES</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="weather-telemetry-metrics">
+                                    <div class="weather-metric">
+                                        <span class="metric-label">PRECIPITATION</span>
+                                        <span class="metric-value" id="weather-rain">0.0 mm</span>
+                                    </div>
+                                    <div class="weather-metric">
+                                        <span class="metric-label">TRAFFIC IMPACT</span>
+                                        <span class="metric-value" id="weather-impact">+0% Delay</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <p class="weather-desc">Live climate telemetry fetched from Chennai coordinates. Precipitants and wet surfaces directly increase surface transit friction.</p>
+                        </div>
+
+                        <!-- Center Widget: Speed Comparison -->
+                        <div class="widget-card widget-speed">
+                            <h4 class="widget-title">SPEED METRICS (KM/H)</h4>
+                            
+                            <div class="speed-bar-container">
+                                <div class="speed-row">
+                                    <div class="speed-info">
+                                        <span>Current Velocity</span>
+                                        <span class="speed-num font-blue" id="current-speed-val">-- km/h</span>
+                                    </div>
+                                    <div class="speed-track">
+                                        <div class="speed-fill fill-blue" id="current-speed-bar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="speed-row">
+                                    <div class="speed-info">
+                                        <span>Optimal Velocity (Free Flow)</span>
+                                        <span class="speed-num font-green" id="free-flow-speed-val">-- km/h</span>
+                                    </div>
+                                    <div class="speed-track">
+                                        <div class="speed-fill fill-green" id="free-flow-speed-bar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="speed-desc">Estimated speed comparison represents physical travel velocity under current traffic loads versus free-flowing conditions.</p>
+                        </div>
+
+                        <!-- Right Widget: Bottlenecks & Hotspots -->
+                        <div class="widget-card widget-hotspots">
+                            <h4 class="widget-title">ROUTE BOTTLENECKS &amp; HOTSPOTS</h4>
+                            <div class="hotspots-list" id="hotspots-list">
+                                <div class="hotspot-placeholder">No active route. Hotspots will be computed upon route discovery.</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Lower Widget: Hourly Traffic Forecast Timeline -->
+                    <div class="widget-card widget-timeline">
+                        <div class="timeline-header">
+                            <h4 class="widget-title">HOURLY ROUTE CONGESTION INDEX FORECAST</h4>
+                            <div class="timeline-legend">
+                                <span class="tl-legend-item"><span class="legend-dot low"></span> Free Flow</span>
+                                <span class="tl-legend-item"><span class="legend-dot med"></span> Moderate</span>
+                                <span class="tl-legend-item"><span class="legend-dot high"></span> Heavy Rush</span>
+                            </div>
+                        </div>
+                        <div class="timeline-chart-container">
+                            <div class="timeline-grid" id="timeline-chart-grid">
+                                <!-- Rebuilt dynamically inside script.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- /traffic-analytics-panel -->
+
+            </div>
+
+        </div>
+        <!-- /planner-layout -->
+
+    </section>
+
+
+
+    <!-- ══════════════════════════════════════════
+         FOOTER
+    ══════════════════════════════════════════ -->
+    <footer class="footer" role="contentinfo">
+        <div class="footer-inner">
+            <a href="#planner" class="nav-logo" aria-label="Back to top">
+                <span class="logo-icon">⬡</span>
+                <span class="logo-text">BEAT<span class="logo-accent">ROUTES</span></span>
+            </a>
+            <p class="footer-copy">© <span id="footer-year">2025</span> Beat Routes — Neural Traffic Modelling System. All rights reserved.</p>
+            <p class="footer-note">Powered by <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet.js</a>, <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a> &amp; <a href="http://project-osrm.org" target="_blank" rel="noopener">OSRM</a>.</p>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Our Script -->
+    <script src="script.js"></script>
+
+</body>
+</html>

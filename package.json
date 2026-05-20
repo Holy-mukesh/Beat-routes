@@ -1,0 +1,23 @@
+{
+  "name": "beat-routes-backend",
+  "version": "2.0.0",
+  "description": "Cyberpunk Neural Traffic Modelling Backend for Beat Routes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "traffic",
+    "route",
+    "navigation",
+    "google-maps"
+  ],
+  "author": "Antigravity & Beat Routes Team",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
